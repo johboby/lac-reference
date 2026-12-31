@@ -3,6 +3,8 @@
 **在线阅读**：[GitHub](https://github.com/johboby/lac-reference) ｜ [Gitee](https://gitee.com/deepcy/lac-reference) ｜ [GitCode](https://gitcode.com/a313136031/lac-reference)
 **详细文档**：[docs/index.md](docs/index.md)
 
+![GitHub](https://img.shields.io/badge/GitHub-johboby-181717?logo=github) ![Gitee](https://img.shields.io/badge/Gitee-deepcy-C71D23?logo=gitee) ![GitCode](https://img.shields.io/badge/GitCode-a313136031-0096FF) ![License](https://img.shields.io/badge/License-MIT-green)
+
 
 《LAC — Layers as Code AI 原生图像编辑技术规格 v1.0》的可运行参考实现。
 定位不是「复刻 Photoshop」，而是把规格里的四条原则与 §17 不变量用最短、可审计的代码验证清楚：
