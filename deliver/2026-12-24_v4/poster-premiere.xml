@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE xmeml>
+<xmeml version="4">
+<project><name>LAC</name><children>
+<sequence id="lac-sequence-1"><name>LAC</name><duration>6</duration>
+<rate><timebase>24</timebase><ntsc>FALSE</ntsc></rate>
+<media><video><format><samplecharacteristics><width>240</width><height>126</height><pixelaspectratio>square</pixelaspectratio></samplecharacteristics></format>
+<track><name>LAC layers</name>
+<clipitem id="lac-clip-1"><name>/装饰/徽标</name>
+<duration>6</duration>
+<start>0</start><end>6</end>
+<rate><timebase>24</timebase><ntsc>FALSE</ntsc></rate>
+<source>shape</source>
+<color><red>0.815686</red><green>0.007843</green><blue>0.105882</blue></color>
+</clipitem>
+<clipitem id="lac-clip-2"><name>/文案/副标题</name>
+<duration>6</duration>
+<start>0</start><end>6</end>
+<rate><timebase>24</timebase><ntsc>FALSE</ntsc></rate>
+<source>text</source>
+<color><red>0.231373</red><green>0.509804</green><blue>0.964706</blue></color>
+</clipitem>
+<clipitem id="lac-clip-3"><name>/视觉/中文标注</name>
+<duration>6</duration>
+<start>0</start><end>6</end>
+<rate><timebase>24</timebase><ntsc>FALSE</ntsc></rate>
+<source>text</source>
+<color><red>0.086275</red><green>0.137255</green><blue>0.231373</blue></color>
+</clipitem>
+<clipitem id="lac-clip-4"><name>/文案/主标题</name>
+<duration>6</duration>
+<start>0</start><end>6</end>
+<rate><timebase>24</timebase><ntsc>FALSE</ntsc></rate>
+<source>text</source>
+<color><red>0.086275</red><green>0.137255</green><blue>0.231373</blue></color>
+</clipitem>
+<clipitem id="lac-clip-5"><name>/主体/人物</name>
+<duration>6</duration>
+<start>0</start><end>6</end>
+<rate><timebase>24</timebase><ntsc>FALSE</ntsc></rate>
+<source>shape</source>
+<color><red>0.909804</red><green>0.721569</green><blue>0.607843</blue></color>
+<filter><effect><name>ADBE Position</name>
+<parameter><parameterid>lac-position</parameterid><name>Position</name>
+<keyframe><when>0</when><value>0,0</value><scale>1</scale></keyframe>
+<keyframe><when>3</when><value>20,0</value><scale>1</scale></keyframe>
+<keyframe><when>5</when><value>0,0</value><scale>1</scale></keyframe>
+</parameter></effect></filter>
+</clipitem>
+<clipitem id="lac-clip-6"><name>/背景</name>
+<duration>6</duration>
+<start>0</start><end>6</end>
+<rate><timebase>24</timebase><ntsc>FALSE</ntsc></rate>
+<source>fill</source>
+<color><red>0.933333</red><green>0.94902</green><blue>0.972549</blue></color>
+</clipitem>
+</track></video></media></sequence>
+</children></project>
+</xmeml>

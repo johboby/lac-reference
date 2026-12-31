@@ -1,0 +1,32 @@
+// LAC -> After Effects ExtendScript (deterministic, ES3)
+// 图层顺序、画布尺寸、关键帧数值均来自 LAC IR/timeline；不在真实 AE 中执行。
+app.beginUndoGroup("LAC import");
+var comp = app.project.items.addComp("LAC", 240, 126, 1, 0.25, 24);
+var layer1 = comp.layers.addSolid([0.815686, 0.007843, 0.105882], "/装饰/徽标", 24, 24, 1);
+layer1.property("ADBE Transform Group").property("ADBE Position").setValue([24, 108]);
+layer1.property("ADBE Transform Group").property("ADBE Opacity").setValue(100);
+var layer2 = comp.layers.addSolid([0.231373, 0.509804, 0.964706], "/文案/副标题", 208, 16, 1);
+layer2.property("ADBE Transform Group").property("ADBE Position").setValue([116, 40]);
+layer2.property("ADBE Transform Group").property("ADBE Opacity").setValue(100);
+layer2.property("ADBE Text Properties").property("ADBE Text Document").setValue("语义 · 纯函数 · 测量");
+var layer3 = comp.layers.addSolid([0.086275, 0.137255, 0.231373], "/视觉/中文标注", 220, 20, 1);
+layer3.property("ADBE Transform Group").property("ADBE Position").setValue([120, 62]);
+layer3.property("ADBE Transform Group").property("ADBE Opacity").setValue(100);
+layer3.property("ADBE Text Properties").property("ADBE Text Document").setValue("图层即代码");
+var layer4 = comp.layers.addSolid([0.086275, 0.137255, 0.231373], "/文案/主标题", 208, 20, 1);
+layer4.property("ADBE Transform Group").property("ADBE Position").setValue([116, 20]);
+layer4.property("ADBE Transform Group").property("ADBE Opacity").setValue(100);
+layer4.property("ADBE Text Properties").property("ADBE Text Document").setValue("Layers as Code");
+var layer5 = comp.layers.addSolid([0.909804, 0.721569, 0.607843], "/主体/人物", 72, 70, 1);
+layer5.property("ADBE Transform Group").property("ADBE Position").setValue([132, 65]);
+layer5.property("ADBE Transform Group").property("ADBE Opacity").setValue(100);
+var layer6 = comp.layers.addSolid([0.933333, 0.94902, 0.972549], "/背景", 240, 126, 1);
+layer6.property("ADBE Transform Group").property("ADBE Position").setValue([120, 63]);
+layer6.property("ADBE Transform Group").property("ADBE Opacity").setValue(100);
+layer5.property("ADBE Transform Group").property("ADBE Position").setValueAtTime(0, [132, 65]);
+layer5.property("ADBE Transform Group").property("ADBE Position").setInterpolationTypeAtKey(1, KeyframeInterpolationType.LINEAR, KeyframeInterpolationType.LINEAR);
+layer5.property("ADBE Transform Group").property("ADBE Position").setValueAtTime(0.125, [152, 65]);
+layer5.property("ADBE Transform Group").property("ADBE Position").setInterpolationTypeAtKey(2, KeyframeInterpolationType.LINEAR, KeyframeInterpolationType.LINEAR);
+layer5.property("ADBE Transform Group").property("ADBE Position").setValueAtTime(0.208333, [132, 65]);
+layer5.property("ADBE Transform Group").property("ADBE Position").setInterpolationTypeAtKey(3, KeyframeInterpolationType.LINEAR, KeyframeInterpolationType.LINEAR);
+app.endUndoGroup();

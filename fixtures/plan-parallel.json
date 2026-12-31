@@ -1,0 +1,16 @@
+{
+  "planId": "p5-parallel",
+  "nodes": [
+    { "id": "p1", "opId": "op_p1", "op": "set", "target": "/背景", "deps": [] },
+    { "id": "p2", "opId": "op_p2", "op": "set", "target": "/主体/人物", "deps": [] },
+    { "id": "p3", "opId": "op_p3", "op": "set", "target": "/装饰/徽标", "deps": [] },
+    { "id": "p4", "opId": "op_p4", "op": "transform", "target": "/装饰/徽标", "deps": ["p1", "p2", "p3"] }
+  ],
+  "ops": [
+    { "id": "op_p1", "op": "set", "target": "/背景", "params": { "opacity": 1 } },
+    { "id": "op_p2", "op": "set", "target": "/主体/人物", "params": { "opacity": 0.9 } },
+    { "id": "op_p3", "op": "set", "target": "/装饰/徽标", "params": { "opacity": 0.85 } },
+    { "id": "op_p4", "op": "transform", "target": "/装饰/徽标", "params": { "scale": 1.02 } }
+  ],
+  "constraints": []
+}

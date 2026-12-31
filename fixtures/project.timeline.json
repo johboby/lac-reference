@@ -1,0 +1,202 @@
+{
+  "id": "poster-2026-12-24-timeline",
+  "version": "1.0",
+  "tokenSet": "brand-a/light",
+  "canvas": {
+    "width": 240,
+    "height": 126,
+    "depth": 8,
+    "colorProfile": "sRGB",
+    "background": {
+      "$ref": "color.surface.base"
+    }
+  },
+  "nodes": {
+    "n_bg": {
+      "id": "n_bg",
+      "type": "fill",
+      "path": "/背景",
+      "fill": {
+        "$ref": "color.surface.base"
+      },
+      "box": [
+        0,
+        0,
+        240,
+        126
+      ],
+      "opacity": 1
+    },
+    "n_gen": {
+      "id": "n_gen",
+      "type": "generator",
+      "path": "/背景/纹理",
+      "engine": "proc-noise",
+      "seed": 7,
+      "params": {
+        "color": "#8899AA"
+      },
+      "box": [
+        0,
+        0,
+        240,
+        126
+      ],
+      "opacity": 0.5
+    },
+    "n_effect": {
+      "id": "n_effect",
+      "type": "effect",
+      "path": "/背景/效果",
+      "kind": "contrast",
+      "params": {
+        "strength": 0.2
+      },
+      "box": [
+        0,
+        0,
+        240,
+        126
+      ],
+      "opacity": 1
+    },
+    "n_subject": {
+      "id": "n_subject",
+      "type": "shape",
+      "path": "/主体/人物",
+      "kind": "ellipse",
+      "fill": "#E8B89B",
+      "box": [
+        96,
+        30,
+        168,
+        100
+      ],
+      "opacity": 1
+    },
+    "n_title": {
+      "id": "n_title",
+      "type": "text",
+      "path": "/文案/主标题",
+      "content": "Layers as Code",
+      "font": "sans",
+      "size": 14,
+      "box": [
+        12,
+        10,
+        220,
+        30
+      ],
+      "color": {
+        "$ref": "color.text.primary"
+      },
+      "opacity": 1
+    },
+    "n_sub": {
+      "id": "n_sub",
+      "type": "text",
+      "path": "/文案/副标题",
+      "content": "语义 · 纯函数 · 测量",
+      "font": "sans",
+      "size": 10,
+      "box": [
+        12,
+        32,
+        220,
+        48
+      ],
+      "color": {
+        "$ref": "color.action.primary"
+      },
+      "opacity": 1
+    },
+    "n_badge": {
+      "id": "n_badge",
+      "type": "shape",
+      "path": "/装饰/徽标",
+      "kind": "ellipse",
+      "fill": {
+        "$ref": "color.brand.primary"
+      },
+      "box": [
+        12,
+        96,
+        36,
+        120
+      ],
+      "opacity": 1
+    }
+  },
+  "order": [
+    "n_bg",
+    "n_gen",
+    "n_effect",
+    "n_subject",
+    "n_title",
+    "n_sub",
+    "n_badge"
+  ],
+  "locks": [
+    {
+      "id": "lk_title",
+      "scope": [
+        "/文案/*"
+      ],
+      "reason": "客户锁定文案",
+      "grantedBy": "human",
+      "ops": [
+        "*",
+        "!opacity"
+      ]
+    }
+  ],
+  "annotations": [
+    {
+      "id": "an_1",
+      "rect": [
+        96,
+        30,
+        168,
+        100
+      ],
+      "text": "这块太暗，压住主体了",
+      "author": "human",
+      "createdAt": "2026-12-23T00:00:00Z",
+      "resolved": false
+    }
+  ],
+  "timeline": {
+    "fps": 24,
+    "frames": 6,
+    "loop": true,
+    "keyframes": [
+      {
+        "frame": 0,
+        "target": "/主体/人物",
+        "params": {
+          "x": 0,
+          "y": 0,
+          "scale": 1
+        }
+      },
+      {
+        "frame": 3,
+        "target": "/主体/人物",
+        "params": {
+          "x": 20,
+          "y": 0,
+          "scale": 1
+        }
+      },
+      {
+        "frame": 5,
+        "target": "/主体/人物",
+        "params": {
+          "x": 0,
+          "y": 0,
+          "scale": 1
+        }
+      }
+    ]
+  }
+}

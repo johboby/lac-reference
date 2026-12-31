@@ -1,0 +1,35 @@
+{
+  "name": "lac-reference-implementation",
+  "version": "1.13.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "description": "LAC — Layers as Code 可运行参考实现（P0–P5，核心零依赖，选型库 ag-psd / sharp 用于导出目标）",
+  "scripts": {
+    "demo": "node cli/lac-v4.js",
+    "demo:p0": "node cli/lac.js",
+    "demo:p2": "node cli/lac-v2.js",
+    "demo:p5": "node cli/lac-v3.js",
+    "test": "node test/verify.js",
+    "assets:glyphs": "python3 tools/build-glyphs.py",
+    "assets:font": "python3 tools/build-font-subset.py",
+    "audit": "node cli/lac-audit.js",
+    "doctor": "node cli/lac-doctor.js",
+    "build:run": "node cli/lac-build.js",
+    "serve": "node server/lac-server.js",
+    "serve:smoke": "node tools/server_smoke.js --out build/server-smoke.json",
+    "landing:audit": "node scripts/landing_audit.js",
+    "handoff": "node scripts/cli-handoff.js",
+    "audit:source": "node scripts/source_audit.js"
+  },
+  "dependencies": {
+    "ag-psd": "^34.4.1"
+  },
+  "optionalDependencies": {
+    "lottie-web": "^5.13.0",
+    "sharp": ">=0.33"
+  },
+  "devNotes": "运行期动态字体子集需 python3 + fontTools；外部校验需 python-pptx / PyMuPDF / scikit-image；真实浏览器/播放器/RIP/办公软件冒烟需 playwright + Chromium + lottie-web + ghostscript + LibreOffice（可选）；PDF/X 独立校验器 veraPDF 未安装，一律 not-claimed；CI 可注入 registerPdfxValidator；规划器须过 compilePlan；生成引擎可用 registerEngine 注入 render"
+}

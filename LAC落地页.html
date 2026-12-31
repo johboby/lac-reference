@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="LAC — Layers as Code 可运行参考实现：一份语义图编译出 25 类目标，可审计证据链与 PSD 交接审计。面向专业设计工作流的技术摘要。">
+<meta name="color-scheme" content="light">
+<title>图层即代码：一份语义图的可审计编译 · LAC 技术参考 v1.13</title>
+<style>
+:root{
+  --paper:#fcfcfa; --ink:#191c20; --ink2:#3b4149; --dim:#646c76; --mute:#8b929b;
+  --rule:#d8dadd; --rule-strong:#9aa1a9; --accent:#1d4e89; --accent-soft:#eef3f8;
+  --caution:#9c3d2e;
+  --serif:"Noto Serif CJK SC","Source Han Serif SC","Songti SC",Georgia,"Times New Roman",serif;
+  --sans:"Noto Sans CJK SC","MiSans","PingFang SC","Microsoft YaHei","WenQuanYi Micro Hei",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Consolas,"Liberation Mono",monospace;
+  --measure:760px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.85 var(--sans);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(29,78,137,.32)}
+a:hover{border-bottom-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+::selection{background:#dfe9f4}
+.wrap{max-width:1080px;margin:0 auto;padding:0 32px}
+.narrow{max-width:var(--measure)}
+
+/* ---------- masthead / nav ---------- */
+.skip{position:absolute;left:-9999px;top:0;background:#fff;padding:8px 14px;border:1px solid var(--rule);z-index:100}
+.skip:focus{left:16px;top:12px}
+.masthead{border-bottom:1px solid var(--rule-strong);background:var(--paper)}
+.mast{display:flex;justify-content:space-between;align-items:baseline;gap:20px;
+  padding:20px 0 14px;flex-wrap:wrap}
+.mast .title{font:600 17px var(--serif);letter-spacing:.02em}
+.mast .title small{font:400 12px var(--sans);color:var(--dim);margin-left:10px;letter-spacing:.04em}
+.mast .meta{font:11px/1.6 var(--mono);color:var(--dim);text-align:right}
+nav{border-top:1px solid var(--rule);font:12px var(--sans);letter-spacing:.06em}
+.nav{display:flex;gap:26px;flex-wrap:wrap;padding:9px 0}
+.nav a{color:var(--dim);border:0;padding-bottom:2px}
+.nav a:hover{color:var(--ink)}
+.nav a[aria-current="true"]{color:var(--ink);border-bottom:1px solid var(--ink)}
+.nav .num{font:11px var(--mono);color:var(--mute);margin-right:6px}
+
+/* ---------- article header ---------- */
+article{padding:0 0 40px}
+.doc-head{padding:64px 0 38px;border-bottom:1px solid var(--rule)}
+.secnum{font:11px var(--mono);letter-spacing:.16em;color:var(--accent);text-transform:uppercase}
+h1{font:600 clamp(30px,4.4vw,46px)/1.36 var(--serif);letter-spacing:.005em;margin:20px 0 0}
+h1 .sub{display:block;font:400 clamp(16px,2vw,20px)/1.7 var(--serif);color:var(--ink2);margin-top:12px}
+.byline{display:flex;gap:22px;flex-wrap:wrap;font:12px var(--mono);color:var(--dim);margin-top:26px}
+.keywords{font:13px/1.9 var(--sans);color:var(--dim);margin-top:18px}
+.keywords b{font-weight:600;color:var(--ink2);font:11px var(--mono);letter-spacing:.1em;margin-right:8px}
+.abstract{margin:34px 0 0;font:16px/2 var(--serif);color:var(--ink2)}
+.abstract::first-letter{font-size:1.1em}
+
+/* ---------- results strip ---------- */
+.results{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid var(--rule-strong);
+  border-top:1px solid var(--rule);margin:0 0 6px}
+.res{padding:22px 14px;border-right:1px solid var(--rule)}
+.res:first-child{padding-left:0}.res:last-child{border-right:0}
+.res b{display:block;font:500 26px/1.2 var(--mono);letter-spacing:-.04em;color:var(--accent)}
+.res span{display:block;font:11.5px/1.6 var(--sans);color:var(--dim);margin-top:6px}
+@media(max-width:680px){.results{grid-template-columns:repeat(2,1fr)}
+  .res:nth-child(2n){border-right:0}.res:nth-child(2n+1){padding-left:0}
+  .res:nth-child(n+3){border-top:1px solid var(--rule)}}
+
+/* ---------- sections ---------- */
+section{padding:56px 0;border-bottom:1px solid var(--rule)}
+.sec-head{display:flex;gap:20px;align-items:baseline;margin-bottom:26px}
+.sec-head .n{font:11px var(--mono);color:var(--accent);letter-spacing:.14em;min-width:32px}
+h2{font:600 22px/1.5 var(--serif);margin:0;letter-spacing:.01em}
+.sec-head .en{font:11px var(--mono);color:var(--mute);letter-spacing:.1em;margin-left:auto}
+@media(max-width:620px){.sec-head .en{display:none}}
+.lead{font:15px/1.95 var(--sans);color:var(--ink2);margin:0 0 28px;max-width:var(--measure)}
+p{margin:0 0 14px}
+
+/* numbered method entries — 无卡片，仅细线 */
+.entries{border-top:1px solid var(--rule-strong)}
+.entry{display:grid;grid-template-columns:56px 200px 1fr;gap:20px;padding:20px 0;
+  border-bottom:1px solid var(--rule);align-items:baseline}
+.entry .idx{font:11px var(--mono);color:var(--mute)}
+.entry h3{font:600 15px/1.6 var(--serif);margin:0}
+.entry p{font:13.5px/1.9 var(--sans);color:var(--dim);margin:0}
+.entry .tag{font:11px var(--mono);color:var(--accent);white-space:nowrap}
+@media(max-width:760px){.entry{grid-template-columns:40px 1fr;gap:6px 12px}
+  .entry p{grid-column:2}.entry .tag{grid-column:2}}
+
+/* 极简 IR → targets 示意 */
+.figure{margin:0 0 24px;border:1px solid var(--rule);background:#fff}
+.fig-cap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  font:11px var(--mono);color:var(--dim);padding:9px 14px;border-bottom:1px solid var(--rule)}
+.fig-body{display:grid;grid-template-columns:1fr 28px 1fr;gap:0;align-items:stretch}
+@media(max-width:620px){.fig-body{grid-template-columns:1fr}.fig-arrow{padding:6px 0;text-align:center;transform:rotate(90deg)}}
+.fig-col{padding:16px 16px 18px}
+.fig-col + .fig-arrow + .fig-col{border-left:1px solid var(--rule)}
+.fig-col h4{margin:0 0 12px;font:11px var(--mono);letter-spacing:.1em;color:var(--mute)}
+.fig-line{font:12px/1.95 var(--mono);color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fig-line i{font-style:normal;color:var(--mute);float:right}
+.fig-arrow{display:grid;place-items:center;font:18px var(--mono);color:var(--accent);
+  border-top:1px solid transparent}
+.chips{display:flex;flex-wrap:wrap;gap:5px 10px;font:11.5px var(--mono);color:var(--accent)}
+.fig-foot{padding:9px 14px;border-top:1px solid var(--rule);font:11px var(--mono);
+  color:var(--dim);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+figcaption{font:12.5px/1.8 var(--sans);color:var(--dim);margin-top:10px}
+figcaption b{font:11px var(--mono);color:var(--ink2);letter-spacing:.08em;margin-right:8px}
+
+/* 复现实验 */
+.exp{margin:0 0 34px;break-inside:avoid}
+.exp-head{display:flex;gap:14px;align-items:baseline;border-bottom:1px solid var(--rule-strong);
+  padding-bottom:8px;margin-bottom:14px}
+.exp-head .n{font:11px var(--mono);color:var(--accent)}
+.exp-head h3{font:600 16px var(--serif);margin:0}
+.exp-head .cmd{font:11px var(--mono);color:var(--mute);margin-left:auto}
+@media(max-width:620px){.exp-head .cmd{display:none}}
+.term{border:1px solid var(--rule);background:#fff;position:relative}
+.termhead{display:flex;justify-content:space-between;align-items:center;
+  padding:6px 12px;border-bottom:1px solid var(--rule);font:11px var(--mono);color:var(--mute)}
+.copy{background:none;border:1px solid var(--rule);color:var(--dim);border-radius:0;
+  font:11px var(--sans);padding:3px 10px;cursor:pointer}
+.copy:hover{border-color:var(--accent);color:var(--accent)}
+pre{margin:0;padding:14px 16px;font:12.5px/1.95 var(--mono);color:var(--ink2);
+  overflow-x:auto;white-space:pre;tab-size:2}
+pre .c{color:var(--mute)}pre .k{color:var(--accent)}pre .g{color:#2c6b4f}
+.obs{font:13px/1.9 var(--sans);color:var(--dim);margin:12px 0 0;padding-left:16px;
+  border-left:2px solid var(--rule)}
+.obs b{color:var(--ink2);font-weight:600}
+
+/* 三线表 */
+table{width:100%;border-collapse:collapse;font-size:13.5px;
+  border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+caption{caption-side:bottom;text-align:left;font:12px/1.8 var(--sans);color:var(--dim);
+  padding-top:12px}
+th,td{text-align:left;padding:11px 12px;border:0}
+thead th{font:11px var(--mono);letter-spacing:.1em;color:var(--dim);
+  border-bottom:1px solid var(--ink);font-weight:400}
+tbody tr{border-bottom:1px solid var(--rule)}
+tbody tr:last-child{border-bottom:0}
+td:first-child{color:var(--ink);font-weight:600;width:30%}
+td:last-child{color:var(--dim);font-size:13px}
+.st{font:11px var(--mono);letter-spacing:.04em;white-space:nowrap}
+.st.v{color:var(--accent)}.st.s{color:var(--ink2)}.st.n{color:var(--caution)}
+@media(max-width:620px){table{font-size:12.5px}th,td{padding:9px 6px}}
+
+.note{font:13.5px/1.95 var(--serif);color:var(--ink2);background:var(--accent-soft);
+  border-left:2px solid var(--accent);padding:16px 20px;margin:26px 0 0}
+.note b{font:11px var(--mono);letter-spacing:.1em;color:var(--accent);display:block;margin-bottom:6px}
+code{font:12.5px var(--mono);color:var(--accent);white-space:nowrap}
+
+/* 获取 */
+.get-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+@media(max-width:760px){.get-grid{grid-template-columns:1fr;gap:26px}}
+.dl{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--ink);
+  padding:11px 20px;font:13px var(--sans);color:var(--ink);background:transparent}
+.dl:hover{background:var(--ink);color:var(--paper)}
+.dl span{font:12px var(--mono)}
+.kv{font:12px/2.05 var(--mono);color:var(--ink2);margin:0;padding:0;list-style:none}
+.kv li{display:flex;gap:12px;border-bottom:1px dotted var(--rule);padding:3px 0;min-width:0}
+.kv li b{font-weight:400;color:var(--mute);min-width:112px;flex-shrink:0}
+.kv li span{min-width:0;overflow-wrap:anywhere}
+/* 长等宽串（引擎指纹 / 命令）不得撑开 grid 隐式列 */
+main,article,.wrap,.get-grid>*,figure,.term{min-width:0}
+pre{max-width:100%}
+
+footer{border-top:1px solid var(--rule-strong);padding:22px 0 40px;
+  font:11.5px/1.9 var(--mono);color:var(--mute)}
+.fnav{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);
+  background:var(--ink);color:var(--paper);padding:8px 18px;font:12px var(--sans);
+  opacity:0;pointer-events:none;transition:opacity .2s;z-index:99}
+.toast.show{opacity:1}
+
+/* ---------- print ---------- */
+@media print{
+  @page{size:A4;margin:18mm 16mm}
+  html{scroll-behavior:auto}
+  body{background:#fff;color:#000;font:10.5pt/1.65 var(--serif)}
+  p{orphans:2;widows:2}
+  h1,h2,h3,.sec-head,.exp-head{break-after:avoid}
+  .wrap{max-width:none;padding:0}
+  nav,.copy,.dl,.skip,.toast{display:none !important}
+  .masthead{border-bottom:1pt solid #000}
+  .mast .title{font-size:12pt}.mast .meta{font-size:7.5pt}
+  .doc-head{padding:14mm 0 8mm}
+  h1{font-size:22pt}h2{font-size:14pt}
+  section{padding:9mm 0;break-inside:auto}
+  .sec-head,.exp,.figure,table,.note,pre{break-inside:avoid}
+  .results{border-color:#000}
+  .res b{color:#000}.secnum,.sec-head .n,.exp-head .n,.st.v,.st.s{color:#000}
+  a{color:#000;border-bottom:0}
+  pre,.term,.figure{border-color:#999;background:#fff}
+  .note{background:#fff;border-left:1pt solid #000}
+  .abstract{font-size:11pt}
+  footer{border-top:1pt solid #000}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.toast{transition:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳至正文</a>
+
+<header class="masthead"><div class="wrap">
+  <div class="mast">
+    <div class="title">LAC <small>Layers as Code · 可运行参考实现</small></div>
+    <div class="meta">TECHNICAL REFERENCE / v1.13.0 · WORKFLOW EDITION<br>lac-engine/1.13.0+a2b9c5e4c79900d62cebdee6</div>
+  </div>
+  <nav aria-label="章节目录"><div class="wrap nav">
+    <a href="#abstract"><span class="num">00</span>摘要</a>
+    <a href="#method"><span class="num">01</span>方法</a>
+    <a href="#results"><span class="num">02</span>结果</a>
+    <a href="#benchmark"><span class="num">03</span>对标专业工作流</a>
+    <a href="#repro"><span class="num">04</span>复现实验</a>
+    <a href="#limits"><span class="num">05</span>局限与未声称</a>
+    <a href="#get"><span class="num">06</span>获取与可追溯性</a>
+  </div></nav>
+</div></header>
+
+<main id="main"><article><div class="wrap">
+
+  <div class="doc-head" id="abstract">
+    <div class="secnum">00 / ABSTRACT</div>
+    <h1>图层即代码：一份语义图的可审计编译
+      <span class="sub">源是语义，不是像素；操作是纯函数，不是手势；验证靠测量，不靠人眼</span></h1>
+    <div class="byline">
+      <span>参考实现 v1.13</span><span><time datetime="2026-12-29">2026-12-29</time></span>
+      <span>Node.js ≥ 20</span><span>25 targets / 15 suites</span>
+    </div>
+    <div class="keywords"><b>KEYWORDS</b> 语义图 · PSD 交接契约 · 语义差异审计 · 确定性复现 · 可审计证据 · 一稿多出</div>
+    <p class="abstract narrow">本报告给出《LAC — Layers as Code》技术规格的可运行参考实现。一份语义图经纯函数操作与编译期校验后，一次编译出 25 类目标；合规表中的「已验证」项要求写明证据并要求对应目标的检查文件通过，证据总账另从盘上复算 6 对声明哈希。实现面向 Photoshop 一类专业设计软件的结构性缺口：以语义图为身份来源，PSD 降级为交接格式；提供 PSD 交接契约与语义差异审计，把编排包成可部署的 HTTP 服务。不追求功能对等、不声称复刻画布交互编辑，也不声称商业级 AI 设计能力。</p>
+  </div>
+
+  <div class="results" aria-label="结果摘要">
+    <div class="res"><b>25</b><span>目标一稿多出</span></div>
+    <div class="res"><b>164</b><span>独立断言 / 15 套</span></div>
+    <div class="res"><b>145</b><span>四条主演示检查项</span></div>
+    <div class="res"><b>14</b><span>真实 HTTP 契约冒烟</span></div>
+    <div class="res"><b>9</b><span>PSD 交接闸门</span></div>
+  </div>
+
+  <section id="method" aria-labelledby="h-method">
+    <div class="sec-head"><span class="n">01</span><h2 id="h-method">方法</h2><span class="en">METHOD</span></div>
+    <p class="lead">实现由四组可独立断言的机制构成。验收套件直接断言 §17 不变量与关键实现决策，不复用演示脚本的检查项。</p>
+    <div class="entries">
+      <div class="entry"><span class="idx">1.1</span><h3>语义守恒矩阵</h3>
+        <p>8 条语义路径 × 10 个导出计划逐格展开为保真 / 降级 / 不承载 / 未声明；降级必须带模型指纹留痕，不为凑满"至少一个保真出口"而伪造合规。</p><span class="tag">6 道不变量 · 变异零漏检</span></div>
+      <div class="entry"><span class="idx">1.2</span><h3>外部工具链实证</h3>
+        <p>Chromium、lottie-web、ghostscript RIP、LibreOffice、OpenCV / ImageMagick、lcms 真实打开并逐像素或逐帧比对，避免「自己写自己验」。</p><span class="tag">8 类冒烟证据</span></div>
+      <div class="entry"><span class="idx">1.3</span><h3>证据对账与规格覆盖</h3>
+        <p>独立复核从盘上重扫 13 份证据、与合规表逐条对账、复算 6 对声明哈希；覆盖矩阵把 7 个章节锚点串到源码闸门、验收断言与盘上文件。</p><span class="tag">10 道闸门 · 48/48 检出</span></div>
+      <div class="entry"><span class="idx">1.4</span><h3>确定性复现</h3>
+        <p>零随机源、内容寻址缓存、精确依赖锁；引擎指纹在 <code>npm install</code> 前后与全新解压态一致，运行时工具可用性只进观测留痕。</p><span class="tag">跨环境字节一致</span></div>
+    </div>
+  </section>
+
+  <section id="results" aria-labelledby="h-results">
+    <div class="sec-head"><span class="n">02</span><h2 id="h-results">结果</h2><span class="en">RESULTS</span></div>
+    <p class="lead">编译顺序固定为：计划期闸门 → 导出计划 → 内容寻址缓存 → 渲染 → 复现性验证 → 证据落盘。观测性证据与交付字节严格分离。</p>
+    <figure class="figure" style="margin:0">
+      <div class="fig-cap"><span>FIG. 1 — COMPILE PIPELINE</span><span>deterministic / no timestamps</span></div>
+      <div class="fig-body">
+        <div class="fig-col">
+          <h4>SEMANTIC GRAPH (IR)</h4>
+          <div class="fig-line">/背景/底色 <i>fill</i></div>
+          <div class="fig-line">/背景/纹理 <i>generator</i></div>
+          <div class="fig-line">/主体/人物 <i>shape</i></div>
+          <div class="fig-line">/文案/主标题 <i>text</i></div>
+          <div class="fig-line">timeline · locks · tokens <i>$ref</i></div>
+        </div>
+        <div class="fig-arrow" aria-hidden="true">→</div>
+        <div class="fig-col">
+          <h4>EXPORT TARGETS (25)</h4>
+          <div class="chips"><span>PNG</span><span>SVG</span><span>PDF</span><span>PSD</span><span>PPTX</span>
+            <span>Lottie</span><span>EXR</span><span>.sketch</span><span>Figma 桥</span><span>AE/Premiere</span>
+            <span>PDF/X-4</span><span>PDF/X-1a</span><span>CSS/Tokens</span><span>决策面</span><span>…</span></div>
+        </div>
+      </div>
+      <div class="fig-foot"><span>cache_key · CAS · 字节级复现</span><span>manifest.json / report.json / evidence-ledger.json</span></div>
+      <figcaption><b>图 1</b> 语义图为唯一来源，PSD 仅为导出目标之一。生成节点的模型指纹进入 cache_key，权重变更触发缓存、CAS 与像素级联失效。</figcaption>
+    </figure>
+    <div class="note"><b>OBSERVATION</b>工具缺失影响的是"实证强度"，不是主交付字节：降级一律留痕，观测证据写入
+      <code>observations.json</code>，不污染 <code>manifest.json</code> / <code>report.json</code> 的确定性。
+      <code>doctor --simulate=bare</code> 在最小环境下实测 23 ready / 2 需外部工具 / 3 实证降级 / 2 优雅降级，核心链路仍可跑。</div>
+  </section>
+
+  <section id="benchmark" aria-labelledby="h-benchmark">
+    <div class="sec-head"><span class="n">03</span><h2 id="h-benchmark">对标专业工作流</h2><span class="en">BENCHMARK</span></div>
+    <p class="lead">对标 Photoshop 一类专业软件，不取功能对等路径，而取身份来源、交接、改动复核、跨格式一致性与可审计性五个结构性维度。</p>
+    <table>
+      <caption>表 1　工作流维度对照。LAC 不提供画布交互编辑，差异集中在语义与证据层。</caption>
+      <thead><tr><th>维度</th><th>Photoshop 工作流</th><th>LAC 语义工作流</th></tr></thead>
+      <tbody>
+        <tr><td>身份来源</td><td>PSD 文件本身</td><td>语义图；PSD 仅为 25 个导出目标之一</td></tr>
+        <tr><td>交接</td><td>图层名与手工标注，易失控</td><td><code>lac:/路径#类型</code> + XMP 语义契约，可断言</td></tr>
+        <tr><td>改动复核</td><td>历史面板 / 人眼比对</td><td><code>semanticDiff</code> 结构化字段差异</td></tr>
+        <tr><td>跨格式一致性</td><td>逐格式手工导出</td><td>一次编译 25 目标，观测证据与交付字节分离</td></tr>
+        <tr><td>确定性与审计</td><td>无原生保证</td><td>引擎指纹、证据总账、6 对声明哈希复算</td></tr>
+      </tbody>
+    </table>
+    <div class="exp" style="margin-top:30px">
+      <div class="exp-head"><span class="n">H1</span><h3>PSD 交接契约</h3><span class="cmd">npm run handoff</span></div>
+      <div class="term"><div class="termhead"><span>bash · 交接审计</span></div>
+<pre><span class="k">npm run handoff</span>
+<span class="c"># 从真实 poster.psd 重新反编译 → build/handoff/ 四份证据</span>
+<span class="c"># psd-handoff.json / semantic-diff.json / handoff-fuzz.json / summary.json</span>
+
+<span class="g">9/9 闸门 · 8 语义路径 · direct 6 / baked 2 · 变异 60 组零漏检</span></pre></div>
+      <p class="obs"><b>观测：</b>XMP <code>irHash</code> 与本地语义源一致，路径覆盖率 1.0，图层顺序与 IR order 反转一致，逐路径 disposition 唯一且显式归类；<code>semanticDiff</code> 对 demo 与 quickstart 两份语义图检出 +4 / −5 / ~3 项差异，自身 diff 无差异。</p>
+    </div>
+    <div class="note"><b>BOUNDARY</b>PSD 不承载几何、颜色值、令牌引用、锁、注释与非破坏调整参数，ag-psd 也不重算 composite。因此 <code>recompile.fromPsd</code> 恒为 <code>false</code>：不声称能从 PSD 重建完整 IR；仅在 <code>irHash</code> 与本地语义源一致时复用本地源再编译，由 <code>handoff-no-silent-recompile</code> 闸门守住这条界线。</div>
+  </section>
+
+  <section id="repro" aria-labelledby="h-repro">
+    <div class="sec-head"><span class="n">04</span><h2 id="h-repro">复现实验</h2><span class="en">REPRODUCTION</span></div>
+    <p class="lead">以下三组命令均来自仓库真实脚本；第三组的服务已包成可部署成品，但走的仍是与前两组完全相同的 <code>exportBundle</code> 编排。</p>
+
+    <div class="exp">
+      <div class="exp-head"><span class="n">E1</span><h3>干净机器起跑</h3><span class="cmd">npm ci → doctor → test → demo → audit</span></div>
+      <div class="term"><div class="termhead"><span>bash · 验收闭环</span><button class="copy" type="button">复制</button></div>
+<pre><span class="c"># Node.js ≥ 20，核心零依赖</span>
+<span class="k">npm ci</span>
+<span class="k">npm run doctor</span>       <span class="c"># 落地体检 + 25 目标降级矩阵</span>
+<span class="k">npm test</span>         <span class="c"># 15 套 / 164 组断言</span>
+<span class="k">npm run demo</span>     <span class="c"># 25 目标 + 8 类真实工具链冒烟</span>
+<span class="k">npm run audit</span>    <span class="c"># 证据总账 + 规格覆盖复核</span>
+
+<span class="g">31/31 · 34/34 · 25/25 · 55/55 · 9/9</span></pre></div>
+      <p class="obs"><b>观测：</b><code>doctor</code> 校验 Node 版本、7 份构建期资产、引擎指纹与交付包一致性；<code>audit</code> 只读重扫 13 份证据并复算 6 对声明哈希。</p>
+    </div>
+
+    <div class="exp">
+      <div class="exp-head"><span class="n">E2</span><h3>接入外部输入</h3><span class="cmd">build:run --ir --tokens --out</span></div>
+      <div class="term"><div class="termhead"><span>bash · 通用构建入口</span><button class="copy" type="button">复制</button></div>
+<pre><span class="k">npm run build:run --</span> \
+  <span class="k">--ir</span> examples/quickstart/project.ir.json \
+  <span class="k">--tokens</span> examples/quickstart/tokens.json \
+  <span class="k">--set</span> brand-a/light \
+  <span class="k">--out</span> build/mine
+
+<span class="c"># 可选参数（附加在上一条命令后）：部分目标 / 复用缓存 / 结构化输出</span>
+<span class="c">#   --targets pptx,exr,semantics  --no-wipe  --json</span>
+<span class="k">npm run audit</span> build/mine
+
+<span class="g">25 目标 / 13 份证据 / 6 对哈希复算</span></pre></div>
+      <p class="obs"><b>观测：</b><code>examples/quickstart</code> 用 320×180 画布、中文、新品牌色、30fps/8 帧的全新输入跑通 25 目标；部分包自检范围随 <code>--targets</code> 收缩但强度不降，<code>--no-wipe</code> 会先按清单清理陈留证据。</p>
+    </div>
+
+    <div class="exp">
+      <div class="exp-head"><span class="n">E3</span><h3>部署为服务</h3><span class="cmd">npm run serve / serve:smoke</span></div>
+      <div class="term"><div class="termhead"><span>bash · HTTP 服务成品</span><button class="copy" type="button">复制</button></div>
+<pre><span class="k">./scripts/start-server.sh</span>
+<span class="c"># 控制台 http://127.0.0.1:8787/</span>
+
+<span class="c"># 对外部署必须显式开鉴权</span>
+<span class="k">LAC_TOKEN</span>=your-secret <span class="k">LAC_HOST</span>=0.0.0.0 <span class="k">npm run serve</span>
+
+<span class="k">curl</span> -X POST http://127.0.0.1:8787/api/tasks \
+  -H <span class="g">'Authorization: Bearer your-secret'</span> \
+  -d <span class="g">'{"ir": &lt;语义图 JSON&gt;, "outName": "my-poster"}'</span>
+<span class="c"># &lt;语义图 JSON&gt; 为占位，须替换为完整 IR 对象</span>
+<span class="c"># → 202 /api/tasks/:id → /bundle.zip</span>
+
+<span class="k">npm run serve:smoke</span>   <span class="c"># 14/14 真实 TCP 契约</span></pre></div>
+      <p class="obs"><b>观测：</b>非回环监听无 token 直接拒绝启动；输出强制落在工作目录内；队列满返回 429，单任务超时终止并留痕。下载包为确定性 store ZIP，内含 manifest、build-summary 与证据总账。</p>
+    </div>
+  </section>
+
+  <section id="limits" aria-labelledby="h-limits">
+    <div class="sec-head"><span class="n">05</span><h2 id="h-limits">局限与未声称</h2><span class="en">LIMITATIONS</span></div>
+    <p class="lead">合规表把每一项分为「已验证 / 结构候选 / 未声称」；不因其他校验通过而升级状态，也不把接口就绪表述成能力完成。对标专业软件仅限语义与证据层，不提供画布交互编辑、笔刷、蒙版交互调整与插件生态。</p>
+    <table>
+      <caption>表 2　能力状态与判定依据。结构候选仅通过内部预检，未经外部权威校验器确认。</caption>
+      <thead><tr><th>项目</th><th>状态</th><th>判定依据</th></tr></thead>
+      <tbody>
+        <tr><td>25 目标导出与字节级复现</td><td><span class="st v">已验证</span></td><td>独立断言 + 真实工具链实证 + 哈希复算</td></tr>
+        <tr><td>决策面 / Lottie / EXR / PPTX 真实打开</td><td><span class="st v">已验证</span></td><td>Chromium、lottie-web、OpenCV / ImageMagick、LibreOffice</td></tr>
+        <tr><td>HTTP 服务 / 鉴权 / 队列 / 下载</td><td><span class="st v">已验证</span></td><td>14 项真实 TCP 契约冒烟 + CI 启动验证</td></tr>
+        <tr><td>PSD 交接契约 / 语义差异审计</td><td><span class="st v">已验证</span></td><td>9/9 闸门 · 60 组变异零漏检 · CI 独立一步</td></tr>
+        <tr><td>PDF/X-4、PDF/X-1a</td><td><span class="st s">结构候选</span></td><td>17/17、21/21 结构预检；未跑 veraPDF / Acrobat preflight</td></tr>
+        <tr><td>自生成 CMYK ICC</td><td><span class="st s">结构候选</span></td><td>A2B0 转换路径可用；无印刷机特性数据，不声称色彩精度</td></tr>
+        <tr><td>真实 LLM / VLM / 生成模型</td><td><span class="st n">未声称</span></td><td>接口与编译期闸门就位，调用的是确定性 stub</td></tr>
+        <tr><td>真实 PowerPoint / Figma 导入</td><td><span class="st n">未声称</span></td><td>OOXML 写出与插件桥可用，未在宿主软件内验证</td></tr>
+        <tr><td>与 Photoshop 功能对等</td><td><span class="st n">未声称</span></td><td>无画布交互编辑、笔刷、蒙版交互调整与插件生态</td></tr>
+      </tbody>
+    </table>
+    <div class="note"><b>DISCUSSION</b>服务化解决的是接入、鉴权、并发、可观测与下载，不是模型能力。现在可以把它部署给别人调用，但调用方得到的是参考实现的能力边界，而非商业级 AI 设计工具。真实 PowerPoint / Figma、veraPDF、带印刷特性数据的官方 CMYK ICC 与真实模型调用，均需外部服务本身。</div>
+  </section>
+
+  <section id="get" aria-labelledby="h-get">
+    <div class="sec-head"><span class="n">06</span><h2 id="h-get">获取与可追溯性</h2><span class="en">AVAILABILITY</span></div>
+    <div class="get-grid">
+      <div>
+        <p class="lead" style="margin-bottom:20px">单文件交付：完整源码、25 目标示例交付包、服务成品、CI 与接入样例。解压即可按下表命令复核。</p>
+        <a class="dl" href="LAC-参考实现-v1.13.zip" download>下载 v1.13 成品 <span>↓ .zip / 1.3 MB</span></a>
+        <p style="font:12.5px/1.9 var(--sans);color:var(--dim);margin-top:18px">
+          复核顺序：<code>npm ci</code> → <code>npm run doctor</code> → <code>npm test</code> →
+          <code>npm run demo</code> → <code>npm run audit</code> → <code>npm run handoff</code> → <code>npm run audit:source</code>；服务用
+          <code>./scripts/start-server.sh</code> 启动。README 含接入格式、降级矩阵、性能基线与故障排查。<br>
+          <span style="color:var(--mute);font:11.5px var(--mono)">部署约定：成品包置于同目录，下载链接为相对路径。</span></p>
+      </div>
+      <div>
+        <ul class="kv">
+          <li><b>版本</b><span>1.13.0</span></li>
+          <li><b>引擎指纹</b><span>lac-engine/1.13.0+a2b9c5e4c79900d62cebdee6</span></li>
+          <li><b>运行环境</b><span>Node.js ≥ 20</span></li>
+          <li><b>npm 依赖</b><span>ag-psd；可选 sharp / lottie-web</span></li>
+          <li><b>验收入口</b><span>test / demo / audit / doctor / serve:smoke / handoff / audit:source</span></li>
+          <li><b>证据清单</b><span>13 份盘上证据 · 6 对声明哈希</span></li>
+          <li><b>交付规模</b><span>54 文件 · 1.244 MiB</span></li>
+          <li><b>日期</b><span><time datetime="2026-12-29">2026-12-29</time></span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</div></article></main>
+
+<footer><div class="wrap fnav">
+  <span>LAC · Layers as Code 可运行参考实现 · v1.13</span>
+  <span>源是语义，不是像素 · 对标专业工作流的语义层</span>
+  <span>lac-engine/1.13.0+a2b9c5e4c79900d62cebdee6</span>
+</div></footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite">已复制命令</div>
+<script>
+(function(){
+  // 仅保留必要行为：复制、目录当前章节；无动画、无装饰性脚本
+  var toast=document.getElementById('toast'), timer=null;
+  function notify(s){toast.textContent=s;toast.classList.add('show');
+    clearTimeout(timer);timer=setTimeout(function(){toast.classList.remove('show')},1600);}
+  function fallback(text,done){
+    var ta=document.createElement('textarea');ta.value=text;
+    ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');done()}catch(e){notify('复制失败，请手动选中')}
+    document.body.removeChild(ta);
+  }
+  document.querySelectorAll('.copy').forEach(function(b){
+    b.addEventListener('click',function(){
+      var code=b.closest('.term').querySelector('pre').innerText;
+      var done=function(){notify('已复制命令')};
+      if(navigator.clipboard&&window.isSecureContext)
+        navigator.clipboard.writeText(code).then(done,function(){fallback(code,done)});
+      else fallback(code,done);
+    });
+  });
+  var links=[].slice.call(document.querySelectorAll('.nav a'));
+  var sections=links.map(function(a){return document.querySelector(a.getAttribute('href'))}).filter(Boolean);
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if(!e.isIntersecting)return;
+        links.forEach(function(a){
+          if(a.getAttribute('href')==='#'+e.target.id)a.setAttribute('aria-current','true');
+          else a.removeAttribute('aria-current');
+        });
+      });
+    },{rootMargin:'-15% 0px -70% 0px'});
+    sections.forEach(function(s){io.observe(s)});
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "kind": "lac/style-dictionary-matrix",
+  "version": "1.0",
+  "tool": "style-dictionary 5.8.1",
+  "platforms": {
+    "css": {
+      "status": "built",
+      "color4": "preserved",
+      "note": "CSS 平台可保留 oklch()/color()"
+    },
+    "swift": {
+      "status": "built",
+      "color4": "hex-fallback"
+    },
+    "compose": {
+      "status": "built",
+      "color4": "hex-fallback"
+    },
+    "flutter": {
+      "status": "built",
+      "color4": "hex-fallback"
+    }
+  },
+  "note": "CSS Color 4 在 Swift/Compose/Flutter 无 transform 覆盖，默认编译期降级为 hex"
+}

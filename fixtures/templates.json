@@ -1,0 +1,172 @@
+{
+  "poster-simple": {
+    "id": "poster-simple",
+    "version": "1.0",
+    "tokenSet": "brand-a/light",
+    "canvas": {
+      "width": 240,
+      "height": 126,
+      "depth": 8,
+      "colorProfile": "sRGB",
+      "background": {
+        "$slot": "background"
+      }
+    },
+    "nodes": {
+      "t_bg": {
+        "id": "t_bg",
+        "type": "fill",
+        "path": "/背景",
+        "fill": {
+          "$slot": "background"
+        },
+        "box": [
+          0,
+          0,
+          240,
+          126
+        ],
+        "opacity": 1
+      },
+      "t_title": {
+        "id": "t_title",
+        "type": "text",
+        "path": "/文案/主标题",
+        "content": {
+          "$slot": "title"
+        },
+        "font": "sans",
+        "size": {
+          "$slot": "size"
+        },
+        "box": [
+          12,
+          10,
+          220,
+          40
+        ],
+        "color": "#16233B",
+        "opacity": 1
+      },
+      "t_badge": {
+        "id": "t_badge",
+        "type": "shape",
+        "path": "/装饰/徽标",
+        "kind": "ellipse",
+        "fill": {
+          "$slot": "accent"
+        },
+        "box": [
+          200,
+          96,
+          224,
+          120
+        ],
+        "opacity": 1
+      }
+    },
+    "order": [
+      "t_bg",
+      "t_title",
+      "t_badge"
+    ],
+    "locks": [],
+    "annotations": [],
+    "$slotDefaults": {
+      "background": "#EEF2F8"
+    }
+  },
+  "poster-banner": {
+    "id": "poster-banner",
+    "version": "1.0",
+    "tokenSet": "brand-a/light",
+    "canvas": {
+      "width": 240,
+      "height": 126,
+      "depth": 8,
+      "colorProfile": "sRGB",
+      "background": {
+        "$slot": "background"
+      }
+    },
+    "nodes": {
+      "b_bg": {
+        "id": "b_bg",
+        "type": "fill",
+        "path": "/背景",
+        "fill": {
+          "$slot": "background"
+        },
+        "box": [
+          0,
+          0,
+          240,
+          126
+        ],
+        "opacity": 1
+      },
+      "b_band": {
+        "id": "b_band",
+        "type": "shape",
+        "path": "/装饰/横幅",
+        "fill": {
+          "$slot": "accent"
+        },
+        "box": [
+          0,
+          96,
+          240,
+          126
+        ],
+        "opacity": 1
+      },
+      "b_title": {
+        "id": "b_title",
+        "type": "text",
+        "path": "/文案/主标题",
+        "content": {
+          "$slot": "title"
+        },
+        "font": "sans",
+        "size": {
+          "$slot": "size"
+        },
+        "box": [
+          12,
+          36,
+          220,
+          66
+        ],
+        "color": "#16233B",
+        "opacity": 1
+      },
+      "b_badge": {
+        "id": "b_badge",
+        "type": "shape",
+        "path": "/装饰/徽标",
+        "kind": "ellipse",
+        "fill": {
+          "$slot": "accent"
+        },
+        "box": [
+          200,
+          96,
+          224,
+          120
+        ],
+        "opacity": 1
+      }
+    },
+    "order": [
+      "b_bg",
+      "b_band",
+      "b_title",
+      "b_badge"
+    ],
+    "locks": [],
+    "annotations": [],
+    "$slotDefaults": {
+      "background": "#EEF2F8"
+    }
+  }
+}

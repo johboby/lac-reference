@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lac.spec/schema/op.schema.json",
+  "title": "LAC Operation",
+  "type": "object",
+  "required": ["op", "target"],
+  "properties": {
+    "id": { "type": "string" },
+    "op": { "enum": ["set", "transform", "adjust", "insert", "remove", "rename"] },
+    "target": { "type": "string" },
+    "params": { "type": "object" },
+    "because": { "type": "string" },
+    "expect": { "type": "array" },
+    "risk": { "enum": ["low", "medium", "high"] },
+    "requiresApproval": { "type": "boolean" }
+  }
+}

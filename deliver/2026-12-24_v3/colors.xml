@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="color_brand_primary">#D0021B</color>
+  <color name="color_brand_secondary">#0B6E4F</color>
+  <color name="color_brand_tertiary">#D0021B</color>
+  <color name="color_surface_base">#EEF2F8</color>
+  <color name="color_text_primary">#16233B</color>
+  <color name="color_text_inverse">#FFFFFF</color>
+  <color name="color_action_primary">#3B82F6</color>
+  <color name="color_sampled">#7A5CFF</color>
+  <color name="button_bg">#3B82F6</color>
+</resources>

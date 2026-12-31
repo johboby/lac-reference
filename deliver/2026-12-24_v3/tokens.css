@@ -1,0 +1,15 @@
+:root {
+  --color-brand-primary: #D0021B;
+  --color-brand-secondary: #0B6E4F;
+  --color-brand-tertiary: #D0021B;
+  --color-surface-base: #EEF2F8;
+  --color-text-primary: #16233B;
+  --color-text-inverse: #FFFFFF;
+  --color-action-primary: #3B82F6;
+  --color-sampled: #7A5CFF;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --shadow-card: {"color":"#16233B","offsetX":"2px","offsetY":"2px","blur":"8px"};
+  --button-bg: #3B82F6;
+}

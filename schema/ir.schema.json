@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lac.spec/schema/ir.schema.json",
+  "title": "LAC IR (Layers as Code)",
+  "type": "object",
+  "required": ["id", "canvas", "nodes", "order", "tokenSet"],
+  "properties": {
+    "id": { "type": "string" },
+    "version": { "type": "string" },
+    "tokenSet": { "type": "string" },
+    "canvas": {
+      "type": "object", "required": ["width", "height"],
+      "properties": {
+        "width": { "type": "integer", "minimum": 1 },
+        "height": { "type": "integer", "minimum": 1 },
+        "depth": { "type": "integer", "minimum": 8 },
+        "colorProfile": { "type": "string" },
+        "background": {}
+      }
+    },
+    "nodes": { "type": "object", "additionalProperties": { "$ref": "#/$defs/node" } },
+    "order": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+    "locks": { "type": "array" },
+    "annotations": { "type": "array" },
+    "timeline": { "type": "object" }
+  },
+  "$defs": {
+    "node": {
+      "type": "object", "required": ["id", "type", "path"],
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "enum": ["fill", "shape", "text", "image", "group", "generator", "adjust", "effect", "mask"] },
+        "path": { "type": "string", "pattern": "^/" },
+        "box": { "type": "array" },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "visible": { "type": "boolean" },
+        "children": { "type": "array", "items": { "type": "string" } },
+        "transform": { "type": "object" },
+        "geometry": {}
+      }
+    }
+  }
+}

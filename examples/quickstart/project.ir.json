@@ -1,0 +1,202 @@
+{
+  "id": "quickstart-poster",
+  "version": "1.0",
+  "tokenSet": "brand-a/light",
+  "canvas": {
+    "width": 320,
+    "height": 180,
+    "depth": 8,
+    "colorProfile": "sRGB",
+    "background": {
+      "$ref": "color.surface.base"
+    }
+  },
+  "nodes": {
+    "q_bg": {
+      "id": "q_bg",
+      "type": "fill",
+      "path": "/画面/底色",
+      "fill": {
+        "$ref": "color.surface.base"
+      },
+      "box": [
+        0,
+        0,
+        320,
+        180
+      ],
+      "opacity": 1
+    },
+    "q_gen": {
+      "id": "q_gen",
+      "type": "generator",
+      "path": "/画面/纹理",
+      "engine": "proc-noise",
+      "seed": 19,
+      "params": {
+        "color": "#C9B8FF"
+      },
+      "box": [
+        0,
+        0,
+        320,
+        180
+      ],
+      "opacity": 0.4
+    },
+    "q_effect": {
+      "id": "q_effect",
+      "type": "effect",
+      "path": "/画面/对比",
+      "kind": "contrast",
+      "params": {
+        "strength": 0.15
+      },
+      "box": [
+        0,
+        0,
+        320,
+        180
+      ],
+      "opacity": 1
+    },
+    "q_subject": {
+      "id": "q_subject",
+      "type": "shape",
+      "path": "/主体/圆形",
+      "kind": "ellipse",
+      "fill": "#00A88F",
+      "box": [
+        130,
+        50,
+        250,
+        150
+      ],
+      "opacity": 1
+    },
+    "q_title": {
+      "id": "q_title",
+      "type": "text",
+      "path": "/文案/主标题",
+      "content": "图层即代码",
+      "font": "sans",
+      "size": 20,
+      "box": [
+        16,
+        16,
+        300,
+        42
+      ],
+      "color": {
+        "$ref": "color.text.primary"
+      },
+      "opacity": 1
+    },
+    "q_sub": {
+      "id": "q_sub",
+      "type": "text",
+      "path": "/文案/副标题",
+      "content": "语义 · 纯函数 · 测量",
+      "font": "sans",
+      "size": 12,
+      "box": [
+        16,
+        44,
+        300,
+        62
+      ],
+      "color": {
+        "$ref": "color.action.primary"
+      },
+      "opacity": 1
+    },
+    "q_badge": {
+      "id": "q_badge",
+      "type": "shape",
+      "path": "/装饰/徽标",
+      "kind": "ellipse",
+      "fill": {
+        "$ref": "color.brand.primary"
+      },
+      "box": [
+        16,
+        140,
+        48,
+        172
+      ],
+      "opacity": 1
+    }
+  },
+  "order": [
+    "q_bg",
+    "q_gen",
+    "q_effect",
+    "q_subject",
+    "q_title",
+    "q_sub",
+    "q_badge"
+  ],
+  "locks": [
+    {
+      "id": "lk_copy",
+      "scope": [
+        "/文案/*"
+      ],
+      "reason": "法务锁定文案",
+      "grantedBy": "human",
+      "ops": [
+        "*",
+        "!opacity"
+      ]
+    }
+  ],
+  "annotations": [
+    {
+      "id": "an_q",
+      "rect": [
+        130,
+        50,
+        250,
+        150
+      ],
+      "text": "主体颜色待确认",
+      "author": "human",
+      "createdAt": "2026-12-29T00:00:00Z",
+      "resolved": false
+    }
+  ],
+  "timeline": {
+    "fps": 30,
+    "frames": 8,
+    "loop": true,
+    "keyframes": [
+      {
+        "frame": 0,
+        "target": "/主体/圆形",
+        "params": {
+          "x": 0,
+          "y": 0,
+          "scale": 1
+        }
+      },
+      {
+        "frame": 4,
+        "target": "/主体/圆形",
+        "params": {
+          "x": 24,
+          "y": 0,
+          "scale": 1
+        }
+      },
+      {
+        "frame": 7,
+        "target": "/主体/圆形",
+        "params": {
+          "x": 0,
+          "y": 0,
+          "scale": 1
+        }
+      }
+    ]
+  }
+}

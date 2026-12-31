@@ -1,0 +1,72 @@
+{
+  "planId": "p0-plan",
+  "nodes": [
+    {
+      "id": "s1",
+      "opId": "op_1",
+      "op": "set",
+      "target": "/主体/人物",
+      "deps": []
+    },
+    {
+      "id": "s2",
+      "opId": "op_2",
+      "op": "transform",
+      "target": "/装饰/徽标",
+      "deps": []
+    },
+    {
+      "id": "s3",
+      "opId": "op_3",
+      "op": "rename",
+      "target": "/装饰/徽标",
+      "deps": []
+    },
+    {
+      "id": "s4",
+      "opId": "op_4",
+      "op": "set",
+      "target": "/背景",
+      "deps": [
+        "s1",
+        "s2",
+        "s3"
+      ]
+    }
+  ],
+  "ops": [
+    {
+      "id": "op_1",
+      "op": "set",
+      "target": "/主体/人物",
+      "params": {
+        "opacity": 0.95
+      }
+    },
+    {
+      "id": "op_2",
+      "op": "transform",
+      "target": "/装饰/徽标",
+      "params": {
+        "scale": 1.05
+      }
+    },
+    {
+      "id": "op_3",
+      "op": "rename",
+      "target": "/装饰/徽标",
+      "params": {
+        "path": "/装饰/标识"
+      }
+    },
+    {
+      "id": "op_4",
+      "op": "set",
+      "target": "/背景",
+      "params": {
+        "opacity": 1
+      }
+    }
+  ],
+  "constraints": []
+}

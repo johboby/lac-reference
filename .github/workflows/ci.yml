@@ -1,0 +1,170 @@
+# LAC 参考实现 CI：从干净机器验证"能跑、能出包、证据能对账、能接入外部输入"
+name: lac-ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # 核心零依赖；只有 ag-psd / sharp / lottie-web 是运行期依赖
+      - name: Install Node deps
+        run: npm ci
+
+      # 外部工具链用于"真实打开看看"实证；缺失时 doctor 应如实降级而非声称通过
+      - name: Install optional toolchain
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ghostscript imagemagick libreoffice-impress
+          pip install --quiet fonttools python-pptx PyMuPDF scikit-image pillow opencv-python-headless playwright
+          playwright install chromium
+
+      - name: Independent verification (14 suites)
+        run: npm test
+
+      - name: Four demo entrypoints
+        run: |
+          npm run demo:p0
+          npm run demo:p2
+          npm run demo:p5
+          npm run demo
+
+      - name: Delivery evidence audit
+        run: npm run audit
+
+      # demo 重建交付包后，源码指纹才与交付包一致；doctor 因此放在其后
+      - name: Environment doctor
+        run: npm run doctor
+
+      # 最小可运行环境必须如实报出降级矩阵，且核心链路仍可跑
+      - name: Doctor bare-environment simulation
+        run: node cli/lac-doctor.js --simulate=bare --json > doctor-bare.json || true
+      - name: Assert degradation is reported honestly
+        run: node -e "
+          const r=require('./doctor-bare.json');
+          if(r.counts.requiresExternal < 1 || r.counts.withSmokeDegraded < 1 || r.counts.withGracefulDegrade < 1)
+            throw new Error('降级矩阵未如实报告: '+JSON.stringify(r.counts));
+          console.log('bare 环境降级矩阵:', JSON.stringify(r.counts));
+        "
+
+      # 用与 fixtures 完全不同的 IR/tokens 跑通用构建入口：证明不是只对样例有效
+      - name: Build with external inputs
+        # 直接调 node 而非 npm run：npm 的 banner 会污染 --json 的纯 JSON 输出
+        run: node cli/lac-build.js --ir examples/quickstart/project.ir.json --tokens examples/quickstart/tokens.json --out build/quickstart --json > build-summary.json
+      - name: Assert external build is reproducible and auditable
+        run: node -e "
+          const s=require('./build-summary.json');
+          if(s.targetCount !== 25 || !s.ledger.pass || !s.specCoverage.pass)
+            throw new Error('通用构建自检失败: '+JSON.stringify({t:s.targetCount,l:s.ledger,c:s.specCoverage}));
+          if(s.inputs.canvas.width !== 320 || s.inputs.canvas.height !== 180)
+            throw new Error('未使用调用方画布尺寸');
+          console.log('外部输入构建:', s.targetCount, '目标 /', s.elapsedMs, 'ms');
+        "
+
+      # --targets 子集 / --no-wipe 复用缓存：部分包自检与陈留证据清理的回归路径
+      - name: Partial delivery build (--targets subset)
+        run: |
+          node cli/lac-build.js --ir examples/quickstart/project.ir.json \
+            --tokens examples/quickstart/tokens.json --out build/partial \
+            --targets pptx,exr,semantics --no-smoke --json > build-partial-summary.json
+          npm run audit build/partial
+      - name: Assert partial build is honestly scoped
+        run: node -e "
+          const s=require('./build-partial-summary.json');
+          if(!s.partial || s.targetCount !== 11 || !s.ledger.pass || !s.specCoverage.pass)
+            throw new Error('部分包自检失败: '+JSON.stringify({p:s.partial,t:s.targetCount,l:s.ledger,c:s.specCoverage}));
+          if(s.ledger.hashPairs < 1) throw new Error('部分包未复算声明哈希');
+          console.log('部分包:', s.targetCount, '目标 /', s.elapsedMs, 'ms');
+        "
+      - name: --no-wipe must not leave stale evidence
+        run: |
+          node cli/lac-build.js --ir examples/quickstart/project.ir.json \
+            --tokens examples/quickstart/tokens.json --out build/partial \
+            --targets semantics --no-smoke --no-wipe --json > build-no-wipe-summary.json
+          npm run audit build/partial
+      - name: Assert stale delivery files removed
+        run: node -e "
+          const s=require('./build-no-wipe-summary.json');
+          if(s.delivery.wiped || s.delivery.staleRemoved.length < 5 || !s.ledger.pass)
+            throw new Error('陈留证据未清理: '+JSON.stringify(s.delivery));
+          console.log('清理陈留交付文件:', s.delivery.staleRemoved.length);
+        "
+
+      # 成品入口：服务真能启动、鉴权生效、控制台可达
+      - name: Service starts and answers health
+        run: |
+          LAC_TOKEN=ci-secret LAC_PORT=8788 node server/lac-server.js > /tmp/lac-server.log 2>&1 &
+          PID=$!
+          trap 'kill $PID 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8788/health > /tmp/lac-health.json && break; sleep 1; done
+          node -e "const h=require('/tmp/lac-health.json');if(h.authMode!=='bearer'||!h.queue)throw new Error('health 不完整')"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8788/api/tasks)" = "401"
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer ci-secret' http://127.0.0.1:8788/)" = "200"
+          echo "服务启动 / 健康检查 / 鉴权 / 控制台 全部可达"
+
+      - name: Service smoke (real HTTP contract)
+        run: npm run serve:smoke
+      - name: Assert service smoke evidence
+        run: node -e "
+          const s=require('./build/server-smoke.json');
+          if(!s.pass || s.counts.checks < 14 || s.counts.passed !== s.counts.checks)
+            throw new Error('服务冒烟未全绿: '+JSON.stringify(s.counts));
+          console.log('服务冒烟:', s.counts.passed+'/'+s.counts.checks);
+        "
+
+      # PSD 交接审计：XMP 语义契约 / 逐路径处置 / 语义 diff / 变异零漏检
+      - name: PSD handoff audit
+        run: npm run handoff
+      - name: Assert handoff contract
+        run: node -e "
+          const h=require('./build/handoff/summary.json');
+          if(!h.handoff || h.handoffChecks.passed !== h.handoffChecks.checks ||
+             !h.selfDiffIdentical || !h.fuzz.pass)
+            throw new Error('PSD 交接契约未通过: '+JSON.stringify(h));
+          console.log('交接契约', h.handoffChecks.passed+'/'+h.handoffChecks.checks,
+            '· 语义路径', h.handoffChecks.paths, '· 变异', h.fuzz.cases, '组零漏检');
+        "
+
+      # 落地页事实核查：页面里的数字/命令/状态必须与盘上真实产物一致，防止文档幻觉
+      - name: Landing page fact audit
+        run: npm run landing:audit
+      - name: Assert landing claims match on-disk artifacts
+        run: node -e "
+          const f=require('./build/landing-facts.json');
+          if(!f.pass || f.counts.passed !== f.counts.checks || f.counts.checks < 50)
+            throw new Error('落地页存在与盘上产物不一致的声明: '+f.errors.join(', '));
+          console.log('落地页事实核查:', f.counts.passed+'/'+f.counts.checks,
+            '· 引擎', f.engineVersion);
+        "
+
+      # 源码落地审计：恒真闸门 / ZIP 递归 / 时间戳 / 指纹稳定性 / 危险输出目录 / 判定检出力
+      - name: Source landing audit
+        run: npm run audit:source
+      - name: Assert source audit evidence
+        run: node -e "
+          const s=require('./build/source-audit.json');
+          if(!s.pass || s.counts.passed !== s.counts.checks || s.counts.checks < 15)
+            throw new Error('源码落地审计未全绿: '+s.errors.join(', '));
+          console.log('源码落地审计:', s.counts.passed+'/'+s.counts.checks);
+        "
+
+      - name: Engine fingerprint is stable across npm ci
+        run: node --input-type=module -e "
+          import { ENGINE_VERSION, dependencyLock } from './core/version.js';
+          console.log(ENGINE_VERSION, dependencyLock().packageVersion);
+        "
