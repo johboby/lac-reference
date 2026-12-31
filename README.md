@@ -1,7 +1,7 @@
 # LAC 参考实现（P0–P5 · v1.13）
 
 **在线阅读**：[GitHub](https://github.com/johboby/lac-reference) ｜ [Gitee](https://gitee.com/deepcy/lac-reference) ｜ [GitCode](https://gitcode.com/a313136031/lac-reference)
-**详细文档**：[docs/index.md](docs/index.md) ｜ [Wiki](https://github.com/johboby/lac-reference/wiki)
+**详细文档**：[docs/index.md](docs/index.md)
 
 
 《LAC — Layers as Code AI 原生图像编辑技术规格 v1.0》的可运行参考实现。
