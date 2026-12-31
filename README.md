@@ -1,5 +1,9 @@
 # LAC 参考实现（P0–P5 · v1.13）
 
+**在线阅读**：[GitHub](https://github.com/johboby/lac-reference) ｜ [Gitee](https://gitee.com/deepcy/lac-reference) ｜ [GitCode](https://gitcode.com/a313136031/lac-reference)
+**详细文档**：[docs/index.md](docs/index.md) ｜ [Wiki](https://github.com/johboby/lac-reference/wiki)
+
+
 《LAC — Layers as Code AI 原生图像编辑技术规格 v1.0》的可运行参考实现。
 定位不是「复刻 Photoshop」，而是把规格里的四条原则与 §17 不变量用最短、可审计的代码验证清楚：
 
@@ -901,3 +905,17 @@ deliver/2026-12-24_v4/            (25 目标示例)
 - **仍缺外部服务**：真实 PowerPoint / Figma 打开、veraPDF / Acrobat preflight 实跑、
   Open XML SDK Validator、带印刷特性数据的官方 CMYK ICC。
   （LibreOffice Impress 与 ghostscript RIP 已实跑，但不等价于这两项。）
+
+## 相关项目
+
+- [anime-avatar-studio](https://github.com/johboby/anime-avatar-studio) — 分层部件拼装 + 参数化表情姿态的动漫角色生成原型
+- [hybrid-ai-v05](https://github.com/johboby/hybrid-ai-v05) — 混合AI前沿架构落地方案研究与参考实现
+- [product-mvp](https://github.com/johboby/product-mvp) — 产品 MVP 定义、验收文档与构建工具包
+
+## 联系与交流
+
+- **公众号**：揽月界（企业介绍与产品动态）
+- **邮箱**：samhoclub@163.com
+- **微信**：cy321one
+- **博客**：https://johboby.github.io/lanyuejie-blog/
+- **问题反馈**：提交 [Issues](https://github.com/johboby/lac-reference/issues)，或通过邮箱/微信联系
